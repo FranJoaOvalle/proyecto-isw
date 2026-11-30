@@ -153,12 +153,22 @@ export default function RecursosPanel() {
 
     const handleChange = event => {
         const { name, value } = event.target;
+        event.target.setCustomValidity("");
         setForm(current => ({ ...current, [name]: value }));
     };
 
     const handleSubmit = async event => {
         event.preventDefault();
         const element = event.currentTarget;
+        for (const name of ["nombre", "descripcion", "unidad"]) {
+            const campo = element.elements.namedItem(name);
+            const texto = campo.value.trim();
+            const letrasRequeridas = name === "nombre" ? 2 : 1;
+            const cantidadLetras = (texto.match(/\p{L}/gu) || []).length;
+            campo.setCustomValidity(texto && cantidadLetras < letrasRequeridas
+                ? (name === "nombre" ? "Incluye al menos dos letras." : "Incluye al menos una letra.")
+                : "");
+        }
         if (!element.checkValidity()) {
             event.stopPropagation();
             setValidated(true);
@@ -479,11 +489,12 @@ export default function RecursosPanel() {
                         <Form.Group className="mb-3">
                             <Form.Label>Nombre</Form.Label>
                             <Form.Control name="nombre" value={form.nombre} onChange={handleChange} minLength={2} maxLength={120} required disabled={saving} />
-                            <Form.Control.Feedback type="invalid">Ingresa un nombre de al menos 2 caracteres.</Form.Control.Feedback>
+                            <Form.Control.Feedback type="invalid">Ingresa entre 2 y 120 caracteres, incluyendo al menos dos letras.</Form.Control.Feedback>
                         </Form.Group>
                         <Form.Group className="mb-3">
                             <Form.Label>Descripción</Form.Label>
                             <Form.Control as="textarea" rows={3} name="descripcion" value={form.descripcion} onChange={handleChange} maxLength={2000} disabled={saving} />
+                            <Form.Control.Feedback type="invalid">La descripción debe incluir al menos una letra.</Form.Control.Feedback>
                         </Form.Group>
                         <div className="row">
                             <Form.Group className="col-md-6 mb-3">
@@ -500,6 +511,7 @@ export default function RecursosPanel() {
                         <Form.Group className="mb-3">
                             <Form.Label>Unidad</Form.Label>
                             <Form.Control name="unidad" value={form.unidad} onChange={handleChange} maxLength={50} placeholder="Ej. unidad, equipo, kit" disabled={saving} />
+                            <Form.Control.Feedback type="invalid">La unidad debe incluir al menos una letra.</Form.Control.Feedback>
                         </Form.Group>
                         <div className="row">
                             <Form.Group className={editing ? "col-md-6 mb-3" : "col-12 mb-3"}>

@@ -3,8 +3,13 @@ const { z } = require("zod");
 const entradaNumerica = z.union([z.number(), z.string().trim().min(1)]);
 
 const camposComunes = {
-    nombre: z.string().trim().min(2).max(120),
-    descripcion: z.string().trim().max(2000).nullable().optional(),
+    nombre: z.string().trim().min(2).max(120).regex(/\p{L}.*\p{L}/su, "El nombre debe contener al menos dos letras."),
+    descripcion: z.string().trim().max(2000)
+        .regex(/^$|\p{L}/u, "La descripción debe contener al menos una letra.")
+        .nullable().optional(),
+    unidad: z.string().trim().max(50)
+        .regex(/^$|\p{L}/u, "La unidad debe contener al menos una letra.")
+        .nullable().optional(),
     precioUnitario: entradaNumerica.pipe(z.coerce.number().finite().min(0).max(9999999999.99)),
     stockTotal: entradaNumerica.pipe(z.coerce.number().int().min(0).max(2147483647)),
     cantidadEnMantencion: entradaNumerica.pipe(z.coerce.number().int().min(0).max(2147483647)).default(0),
@@ -14,7 +19,7 @@ const camposComunes = {
 const materialSchema = z.object({
     ...camposComunes,
     tipo: z.literal("MATERIAL"),
-    unidad: z.string().trim().max(50).nullable().optional()
+    unidad: camposComunes.unidad
 }).strict();
 
 const recursoIdSchema = z.object({
@@ -57,7 +62,7 @@ const updateRecursoSchema = z.object({
         stockTotal: camposComunes.stockTotal.optional(),
         cantidadEnMantencion: camposComunes.cantidadEnMantencion.removeDefault().optional(),
         cantidadPerdida: camposComunes.cantidadPerdida.removeDefault().optional(),
-        unidad: z.string().trim().max(50).nullable().optional()
+        unidad: camposComunes.unidad
     }).strict().refine(
         data => Object.keys(data).length > 0,
         "Debe proporcionar al menos un campo para modificar."
