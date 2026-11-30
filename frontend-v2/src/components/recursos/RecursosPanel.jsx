@@ -175,7 +175,7 @@ export default function RecursosPanel() {
             precioUnitario: Number(form.precioUnitario),
             stockTotal: Number(form.stockTotal),
             cantidadEnMantencion: Number(form.cantidadEnMantencion),
-            cantidadPerdida: Number(form.cantidadPerdida),
+            cantidadPerdida: editing ? Number(form.cantidadPerdida) : 0,
             unidad: form.unidad.trim() || null
         };
 
@@ -502,16 +502,18 @@ export default function RecursosPanel() {
                             <Form.Control name="unidad" value={form.unidad} onChange={handleChange} maxLength={50} placeholder="Ej. unidad, equipo, kit" disabled={saving} />
                         </Form.Group>
                         <div className="row">
-                            <Form.Group className="col-md-6 mb-3">
+                            <Form.Group className={editing ? "col-md-6 mb-3" : "col-12 mb-3"}>
                                 <Form.Label>Unidades en mantención</Form.Label>
                                 <Form.Control type="number" name="cantidadEnMantencion" value={form.cantidadEnMantencion} onChange={handleChange} min={0} max={form.stockTotal || 0} step={1} required disabled={saving} />
                             </Form.Group>
-                            <Form.Group className="col-md-6 mb-3">
+                            {editing && <Form.Group className="col-md-6 mb-3">
                                 <Form.Label>Unidades perdidas</Form.Label>
                                 <Form.Control type="number" name="cantidadPerdida" value={form.cantidadPerdida} onChange={handleChange} min={0} max={form.stockTotal || 0} step={1} required disabled={saving} />
-                            </Form.Group>
+                            </Form.Group>}
                         </div>
-                        <Form.Text className="text-secondary">Las unidades en mantención y perdidas se descuentan de la disponibilidad.</Form.Text>
+                        <Form.Text className="text-secondary">{editing
+                            ? "Las unidades en mantención y perdidas se descuentan de la disponibilidad."
+                            : "Las unidades en mantención se descuentan de la disponibilidad."}</Form.Text>
                     </Modal.Body>
                     <Modal.Footer>
                         <Button variant="secondary" onClick={cerrarModal} disabled={saving}>Cancelar</Button>

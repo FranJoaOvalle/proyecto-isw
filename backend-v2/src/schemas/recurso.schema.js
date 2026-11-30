@@ -1,12 +1,14 @@
 const { z } = require("zod");
 
+const entradaNumerica = z.union([z.number(), z.string().trim().min(1)]);
+
 const camposComunes = {
     nombre: z.string().trim().min(2).max(120),
     descripcion: z.string().trim().max(2000).nullable().optional(),
-    precioUnitario: z.coerce.number().finite().min(0).max(9999999999.99),
-    stockTotal: z.coerce.number().int().min(0).max(2147483647),
-    cantidadEnMantencion: z.coerce.number().int().min(0).max(2147483647).default(0),
-    cantidadPerdida: z.coerce.number().int().min(0).max(2147483647).default(0)
+    precioUnitario: entradaNumerica.pipe(z.coerce.number().finite().min(0).max(9999999999.99)),
+    stockTotal: entradaNumerica.pipe(z.coerce.number().int().min(0).max(2147483647)),
+    cantidadEnMantencion: entradaNumerica.pipe(z.coerce.number().int().min(0).max(2147483647)).default(0),
+    cantidadPerdida: entradaNumerica.pipe(z.coerce.number().int().min(0).max(2147483647)).default(0)
 };
 
 const materialSchema = z.object({
@@ -38,7 +40,9 @@ const getRecursosSchema = z.object({
 });
 
 const createRecursoSchema = z.object({
-    body: materialSchema.refine(
+    body: materialSchema.extend({
+        cantidadPerdida: camposComunes.cantidadPerdida.removeDefault().pipe(z.literal(0)).default(0)
+    }).refine(
         data => data.cantidadEnMantencion + data.cantidadPerdida <= data.stockTotal,
         "Las cantidades en mantención y perdidas no pueden superar el stock total."
     )

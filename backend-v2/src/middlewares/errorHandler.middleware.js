@@ -1,8 +1,15 @@
 const AppException = require("../exceptions/AppException");
+const ValidationException = require("../exceptions/ValidationException");
 const prismaExceptionHandler = require("../utils/prismaExceptionHandler");
 
 function errorHandler(error, req, res, next) {
     console.error(error);
+
+    if (error.type === "entity.parse.failed") {
+        error = new ValidationException("El cuerpo de la solicitud debe ser un objeto JSON válido.", [
+            { field: "", message: "Revisa el formato JSON de los datos enviados." }
+        ]);
+    }
 
     if (error instanceof AppException) {
         return res.status(error.statusCode).json({
