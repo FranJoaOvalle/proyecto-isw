@@ -135,6 +135,17 @@ export default function VehiculosPanel() {
     const guardar = async event => {
         event.preventDefault();
         const element = event.currentTarget;
+        for (const name of ["tipo", "marca", "modelo", "observaciones"]) {
+            const campo = element.elements.namedItem(name);
+            const texto = campo.value.trim();
+            const letras = (texto.match(/\p{L}/gu) || []).length;
+            const valido = name === "modelo"
+                ? /[\p{L}\p{N}]/u.test(texto)
+                : letras >= (name === "observaciones" ? 1 : 2);
+            campo.setCustomValidity(texto && !valido
+                ? "Revisa el formato del texto ingresado."
+                : "");
+        }
         if (!element.checkValidity()) {
             event.stopPropagation();
             setValidated(true);
@@ -387,32 +398,37 @@ export default function VehiculosPanel() {
                         <div className="row">
                             <Form.Group className="col-md-6 mb-3">
                                 <Form.Label>Patente</Form.Label>
-                                <Form.Control value={form.patente} onChange={event => setForm(current => ({ ...current, patente: event.target.value.toUpperCase() }))} minLength={5} maxLength={15} pattern="[A-Za-z0-9-]{5,15}" required disabled={saving} placeholder="Ej. AB1234" />
-                                <Form.Control.Feedback type="invalid">Ingresa una patente válida.</Form.Control.Feedback>
+                                <Form.Control value={form.patente} onChange={event => setForm(current => ({ ...current, patente: event.target.value.toUpperCase() }))} minLength={6} maxLength={6} pattern="([A-Za-z]{2}[0-9]{4}|[BCDFGHJKLPRSTVWXYZbcdfghjklprstvwxyz]{4}[0-9]{2})" required disabled={saving} placeholder="Ej. AB1234 o BCDF12" />
+                                <Form.Control.Feedback type="invalid">Usa AB1234 o BCDF12, sin puntos ni guiones.</Form.Control.Feedback>
                             </Form.Group>
                             <Form.Group className="col-md-6 mb-3">
                                 <Form.Label>Tipo de vehículo</Form.Label>
-                                <Form.Control value={form.tipo} onChange={event => setForm(current => ({ ...current, tipo: event.target.value }))} minLength={2} maxLength={60} required disabled={saving} placeholder="Furgón, camioneta..." />
+                                <Form.Control name="tipo" value={form.tipo} onChange={event => { event.target.setCustomValidity(""); setForm(current => ({ ...current, tipo: event.target.value })); }} minLength={2} maxLength={60} required disabled={saving} placeholder="Furgón, camioneta..." />
+                                <Form.Control.Feedback type="invalid">Incluye al menos dos letras.</Form.Control.Feedback>
                             </Form.Group>
                         </div>
                         <div className="row">
                             <Form.Group className="col-md-6 mb-3">
                                 <Form.Label>Marca</Form.Label>
-                                <Form.Control value={form.marca} onChange={event => setForm(current => ({ ...current, marca: event.target.value }))} minLength={2} maxLength={60} required disabled={saving} />
+                                <Form.Control name="marca" value={form.marca} onChange={event => { event.target.setCustomValidity(""); setForm(current => ({ ...current, marca: event.target.value })); }} minLength={2} maxLength={60} required disabled={saving} />
+                                <Form.Control.Feedback type="invalid">Incluye al menos dos letras.</Form.Control.Feedback>
                             </Form.Group>
                             <Form.Group className="col-md-6 mb-3">
                                 <Form.Label>Modelo</Form.Label>
-                                <Form.Control value={form.modelo} onChange={event => setForm(current => ({ ...current, modelo: event.target.value }))} maxLength={80} required disabled={saving} />
+                                <Form.Control name="modelo" value={form.modelo} onChange={event => { event.target.setCustomValidity(""); setForm(current => ({ ...current, modelo: event.target.value })); }} maxLength={80} required disabled={saving} />
+                                <Form.Control.Feedback type="invalid">Incluye letras o números.</Form.Control.Feedback>
                             </Form.Group>
                         </div>
                         <div className="row">
                             <Form.Group className="col-md-6 mb-3">
                                 <Form.Label>Año</Form.Label>
-                                <Form.Control type="number" value={form.anio} onChange={event => setForm(current => ({ ...current, anio: event.target.value }))} min={1900} max={2200} step={1} disabled={saving} />
+                                <Form.Control type="number" value={form.anio} onChange={event => setForm(current => ({ ...current, anio: event.target.value }))} min={1960} max={new Date().getFullYear() + 1} step={1} disabled={saving} />
+                                <Form.Control.Feedback type="invalid">Ingresa un año entre 1960 y {new Date().getFullYear() + 1}.</Form.Control.Feedback>
                             </Form.Group>
                             <Form.Group className="col-md-6 mb-3">
                                 <Form.Label>Capacidad de pasajeros</Form.Label>
-                                <Form.Control type="number" value={form.capacidadPasajeros} onChange={event => setForm(current => ({ ...current, capacidadPasajeros: event.target.value }))} min={1} max={2147483647} step={1} disabled={saving} />
+                                <Form.Control type="number" value={form.capacidadPasajeros} onChange={event => setForm(current => ({ ...current, capacidadPasajeros: event.target.value }))} min={1} max={100} step={1} disabled={saving} />
+                                <Form.Control.Feedback type="invalid">Ingresa una capacidad entera entre 1 y 100 pasajeros.</Form.Control.Feedback>
                             </Form.Group>
                         </div>
                         <Form.Group className="mb-3">
@@ -425,7 +441,8 @@ export default function VehiculosPanel() {
                         </Form.Group>
                         <Form.Group>
                             <Form.Label>Observaciones</Form.Label>
-                            <Form.Control as="textarea" rows={3} value={form.observaciones} onChange={event => setForm(current => ({ ...current, observaciones: event.target.value }))} maxLength={2000} disabled={saving} />
+                            <Form.Control as="textarea" rows={3} name="observaciones" value={form.observaciones} onChange={event => { event.target.setCustomValidity(""); setForm(current => ({ ...current, observaciones: event.target.value })); }} maxLength={2000} disabled={saving} />
+                                <Form.Control.Feedback type="invalid">Incluye al menos una letra.</Form.Control.Feedback>
                         </Form.Group>
                     </Modal.Body>
                     <Modal.Footer>

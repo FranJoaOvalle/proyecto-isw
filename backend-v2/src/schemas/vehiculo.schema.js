@@ -5,17 +5,20 @@ const params = z.object({
 }).strict();
 
 const fecha = z.coerce.date();
+const entradaNumerica = z.union([z.number(), z.string().trim().min(1)]);
 
 const campos = {
-    patente: z.string().trim().toUpperCase().regex(/^[A-Z0-9-]{5,15}$/, "La patente debe tener entre 5 y 15 letras, números o guiones."),
-    tipo: z.string().trim().min(2).max(60),
-    marca: z.string().trim().min(2).max(60),
-    modelo: z.string().trim().min(1).max(80),
-    anio: z.coerce.number().int().min(1900).max(2200).nullable().optional(),
-    capacidadPasajeros: z.coerce.number().int().positive().max(2147483647).nullable().optional(),
+    patente: z.string().trim().toUpperCase().regex(/^(?:[A-Z]{2}[0-9]{4}|[BCDFGHJKLPRSTVWXYZ]{4}[0-9]{2})$/, "Ingresa una patente chilena sin puntos ni guiones, como AB1234 o BCDF12."),
+    tipo: z.string().trim().min(2).max(60).regex(/\p{L}.*\p{L}/su, "El tipo debe contener al menos dos letras."),
+    marca: z.string().trim().min(2).max(60).regex(/\p{L}.*\p{L}/su, "La marca debe contener al menos dos letras."),
+    modelo: z.string().trim().min(1).max(80).regex(/[\p{L}\p{N}]/u, "El modelo debe contener letras o números."),
+    anio: entradaNumerica.pipe(z.coerce.number().int().min(1960).max(new Date().getFullYear() + 1)).nullable().optional(),
+    capacidadPasajeros: entradaNumerica.pipe(z.coerce.number().int().positive().max(100)).nullable().optional(),
     estado: z.enum(["DISPONIBLE", "EN_MANTENCION", "RETIRADO"]).optional(),
     habilitado: z.boolean().optional(),
-    observaciones: z.string().trim().max(2000).nullable().optional()
+    observaciones: z.string().trim().max(2000)
+        .regex(/^$|\p{L}/u, "Las observaciones deben contener al menos una letra.")
+        .nullable().optional()
 };
 
 const getVehiculosSchema = z.object({
