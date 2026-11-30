@@ -6,6 +6,7 @@ import {
     Badge,
     Button,
     Form,
+    InputGroup,
     Modal,
     Spinner,
     Table
@@ -85,6 +86,7 @@ export default function EspaciosPanel() {
     const [success, setSuccess] = useState("");
     const [search, setSearch] = useState("");
     const [estado, setEstado] = useState("TODOS");
+    const [capacidadMinima, setCapacidadMinima] = useState("");
     const [vista, setVista] = useState("lista");
     const [showModal, setShowModal] = useState(false);
     const [editing, setEditing] = useState(null);
@@ -352,9 +354,11 @@ export default function EspaciosPanel() {
             const coincideEstado = estado === "TODOS" ||
                 (estado === "ACTIVOS" && espacio.habilitado) ||
                 (estado === "INACTIVOS" && !espacio.habilitado);
-            return coincideTexto && coincideEstado;
+            const coincideCapacidad = capacidadMinima === "" ||
+                espacio.capacidad >= Number(capacidadMinima);
+            return coincideTexto && coincideEstado && coincideCapacidad;
         });
-    }, [espacios, search, estado]);
+    }, [espacios, search, estado, capacidadMinima]);
 
     return (
         <>
@@ -415,7 +419,30 @@ export default function EspaciosPanel() {
                 searchPlaceholder="Buscar espacio por nombre o dirección..."
                 estado={estado}
                 onEstadoChange={setEstado}
-            />
+            >
+                <InputGroup style={{ maxWidth: 320 }}>
+                    <InputGroup.Text as="label" htmlFor="capacidad-minima-espacios">Capacidad mínima</InputGroup.Text>
+                    <Form.Control
+                        id="capacidad-minima-espacios"
+                        type="number"
+                        min={1}
+                        max={2147483647}
+                        step={1}
+                        value={capacidadMinima}
+                        placeholder="Personas"
+                        onChange={event => {
+                            if (event.target.value === "" || event.target.validity.valid) {
+                                setCapacidadMinima(event.target.value);
+                            }
+                        }}
+                    />
+                    {capacidadMinima !== "" && <Button
+                        variant="outline-secondary"
+                        onClick={() => setCapacidadMinima("")}
+                        aria-label="Quitar filtro de capacidad"
+                    ><i className="bi bi-x-lg" /></Button>}
+                </InputGroup>
+            </TableToolbar>
 
             {loading ? (
                 <div className="d-flex justify-content-center py-5"><Spinner animation="border" /></div>
